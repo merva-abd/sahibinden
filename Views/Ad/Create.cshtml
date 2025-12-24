@@ -1,0 +1,168 @@
+@model SahibindenProject.Models.Ad
+
+@{
+    ViewData["Title"] = "İlan Ver";
+}
+
+<h2>Yeni İlan Ver</h2>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <h5>Lütfen aşağıdaki hataları düzeltin:</h5>
+        <ul>
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (ViewBag.Success != null)
+{
+    <div class="alert alert-success">
+        @ViewBag.Success
+    </div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<form asp-action="Create" asp-controller="Ad" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">Başlık</label>
+        <input asp-for="Title" class="form-control" required />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Açıklama</label>
+        <textarea asp-for="Description" class="form-control" rows="5" required></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="Price" class="form-label">Fiyat (₺)</label>
+            <input asp-for="Price" type="number" step="0.01" class="form-control" required />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="CategoryId" class="form-label">Kategori</label>
+            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select" required></select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="City" class="form-label">Şehir</label>
+            <input asp-for="City" class="form-control" required />
+            <span asp-validation-for="City" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="District" class="form-label">İlçe</label>
+            <input asp-for="District" class="form-control" />
+            <span asp-validation-for="District" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label">Adres</label>
+        <input asp-for="Address" class="form-control" />
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Fotoğraflar (Birden fazla seçebilirsiniz)</label>
+        <input type="file" name="photos" class="form-control" multiple accept="image/*" />
+        <small class="form-text text-muted">
+            <i class="bi bi-info-circle"></i> JPG, PNG, GIF veya WEBP formatında fotoğraf yükleyebilirsiniz. 
+            Maksimum dosya boyutu: 5MB. İlk seçtiğiniz fotoğraf kapak fotoğrafı olacaktır.
+        </small>
+        <div id="photoPreview" class="mt-3"></div>
+    </div>
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check-circle"></i> İlanı Kaydet
+    </button>
+    <a href="/Ad/MyAds" class="btn btn-secondary">
+        <i class="bi bi-x-circle"></i> İptal
+    </a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Fotoğraf önizleme
+        document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+            const preview = document.getElementById('photoPreview');
+            preview.innerHTML = '';
+            
+            if (this.files && this.files.length > 0) {
+                const maxSize = 5 * 1024 * 1024; // 5MB
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+                
+                Array.from(this.files).forEach((file, index) => {
+                    // Dosya boyutu kontrolü
+                    if (file.size > maxSize) {
+                        alert(`${file.name} dosyası çok büyük! Maksimum 5MB olmalıdır.`);
+                        return;
+                    }
+                    
+                    // Dosya tipi kontrolü
+                    if (!allowedTypes.includes(file.type)) {
+                        alert(`${file.name} geçersiz dosya formatı! Sadece resim dosyaları yüklenebilir.`);
+                        return;
+                    }
+                    
+                    // Önizleme oluştur
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const div = document.createElement('div');
+                        div.className = 'd-inline-block me-2 mb-2';
+                        div.innerHTML = `
+                            <div class="position-relative" style="width: 150px; height: 150px; border: 1px solid #ddd; border-radius: 5px; overflow: hidden;">
+                                <img src="${e.target.result}" class="w-100 h-100" style="object-fit: cover;" alt="Önizleme ${index + 1}">
+                                <div class="position-absolute top-0 start-0 bg-primary text-white px-2 py-1" style="font-size: 12px;">
+                                    ${index === 0 ? 'Kapak' : index + 1}
+                                </div>
+                            </div>
+                        `;
+                        preview.appendChild(div);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        });
+        
+        // Form submit kontrolü
+        document.querySelector('form').addEventListener('submit', function(e) {
+            console.log('Form submit ediliyor...');
+            
+            // Zorunlu alanları kontrol et
+            const title = document.querySelector('[name="Title"]').value;
+            const description = document.querySelector('[name="Description"]').value;
+            const price = document.querySelector('[name="Price"]').value;
+            const categoryId = document.querySelector('[name="CategoryId"]').value;
+            const city = document.querySelector('[name="City"]').value;
+            
+            if (!title || !description || !price || !categoryId || !city) {
+                e.preventDefault();
+                alert('Lütfen tüm zorunlu alanları doldurun!');
+                return false;
+            }
+            
+            if (parseFloat(price) <= 0) {
+                e.preventDefault();
+                alert('Fiyat 0\'dan büyük olmalıdır!');
+                return false;
+            }
+        });
+    </script>
+}
+
+
+
+
+

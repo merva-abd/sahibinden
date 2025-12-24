@@ -1,0 +1,184 @@
+-- =============================================
+-- TÜM KONUT İLANLARI - TEK SEFERDE EKLEME
+-- Bu script tüm ilanları ve fotoğraflarını ekler
+-- =============================================
+
+USE SahibindenDB;
+GO
+
+-- Kategorileri ve kullanıcıları al
+DECLARE @KonutCategoryId INT;
+DECLARE @Firma1UserId INT;
+DECLARE @Firma2UserId INT;
+DECLARE @Firma3UserId INT;
+DECLARE @Firma4UserId INT;
+DECLARE @Firma5UserId INT;
+DECLARE @Firma6UserId INT;
+DECLARE @Firma7UserId INT;
+DECLARE @Firma8UserId INT;
+DECLARE @Firma9UserId INT;
+DECLARE @Firma10UserId INT;
+
+SELECT @KonutCategoryId = CategoryId FROM Categories WHERE Name = 'Konut';
+SELECT @Firma1UserId = UserId FROM Users WHERE Username = 'firma1';
+SELECT @Firma2UserId = UserId FROM Users WHERE Username = 'firma2';
+SELECT @Firma3UserId = UserId FROM Users WHERE Username = 'firma3';
+SELECT @Firma4UserId = UserId FROM Users WHERE Username = 'firma4';
+SELECT @Firma5UserId = UserId FROM Users WHERE Username = 'firma5';
+SELECT @Firma6UserId = UserId FROM Users WHERE Username = 'firma6';
+SELECT @Firma7UserId = UserId FROM Users WHERE Username = 'firma7';
+SELECT @Firma8UserId = UserId FROM Users WHERE Username = 'firma8';
+SELECT @Firma9UserId = UserId FROM Users WHERE Username = 'firma9';
+SELECT @Firma10UserId = UserId FROM Users WHERE Username = 'firma10';
+
+DECLARE @AdId INT;
+
+-- İLAN 1
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Lüks Villa - Deniz Manzaralı' AND City = 'Antalya')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Lüks Villa - Deniz Manzaralı', 'Muhteşem deniz manzaralı, 5+2 villa. Geniş bahçe, havuz, jakuzi. Özel plaj erişimi.', 8500000.00, 'Antalya', 'Kemer', 'Çamlıbel Mahallesi Villa Sokak No:45', @KonutCategoryId, @Firma1UserId, DATEADD(day, -2, GETDATE()), 1, 245);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800', 'Villa dış görünüm', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800', 'Geniş salon', 0, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800', 'Havuz', 0, GETDATE());
+END
+
+-- İLAN 2
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Merkezde 3+1 Satılık Daire' AND City = 'İstanbul' AND District = 'Kadıköy')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Deniz Manzaralı Lüks 3+1 Daire', 'Kadıköy''ün kalbinde, muhteşem deniz manzaralı, geniş ve ferah 3+1 daire. Modern mimari, kaliteli işçilik.', 2500000.00, 'İstanbul', 'Kadıköy', 'Bağdat Caddesi No:123', @KonutCategoryId, @Firma2UserId, DATEADD(day, -5, GETDATE()), 1, 189);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, '/images/ads/kadikoy_deniz_manzarali_3plus1.png', 'Deniz Manzaralı Daire', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800', 'Mutfak', 0, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1631889993954-35bb69a4d4df?w=800', 'Yatak odası', 0, GETDATE());
+END
+
+-- İLAN 3
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = '2+1 Bahçeli Müstakil Ev' AND City = 'Bursa')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('2+1 Bahçeli Müstakil Ev', 'Şehir dışında, sakin bir bölgede bahçeli müstakil ev. Geniş bahçe, garaj.', 1200000.00, 'Bursa', 'Nilüfer', 'Görükle Mahallesi Ev Sokak No:12', @KonutCategoryId, @Firma3UserId, DATEADD(day, -3, GETDATE()), 1, 156);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800', 'Müstakil ev', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=800', 'Bahçe', 0, GETDATE());
+END
+
+-- İLAN 4
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Apartman Dairesi - Yeni Yapı' AND City = 'İzmir')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Apartman Dairesi - Yeni Yapı', 'Yeni yapılmış, 2+1 daire. Modern tasarım, kaliteli malzemeler.', 1800000.00, 'İzmir', 'Bornova', 'Erzene Mahallesi Yeni Sokak No:34', @KonutCategoryId, @Firma4UserId, DATEADD(day, -1, GETDATE()), 1, 98);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800', 'Modern daire', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800', 'Salon', 0, GETDATE());
+END
+
+-- İLAN 5
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Lüks Penthouse - Şehir Manzaralı' AND City = 'İstanbul' AND District = 'Beşiktaş')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Lüks Penthouse - Şehir Manzaralı', 'Şehir merkezinde lüks penthouse. 360 derece manzara, teras, jakuzi.', 12000000.00, 'İstanbul', 'Beşiktaş', 'Levent Mahallesi Lüks Sokak No:1', @KonutCategoryId, @Firma1UserId, DATEADD(day, -4, GETDATE()), 1, 312);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800', 'Penthouse teras', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600607687644-c7171b42498b?w=800', 'Lüks salon', 0, GETDATE());
+END
+
+-- İLAN 6
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Aile Evi - Geniş Bahçeli' AND City = 'Ankara')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Aile Evi - Geniş Bahçeli', 'Aileler için ideal, 4+2 müstakil ev. Geniş bahçe, oyun alanı, havuz.', 3200000.00, 'Ankara', 'Çankaya', 'Bahçelievler Mahallesi Aile Sokak No:56', @KonutCategoryId, @Firma2UserId, DATEADD(day, -6, GETDATE()), 1, 201);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800', 'Aile evi', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=800', 'Bahçe ve havuz', 0, GETDATE());
+END
+
+-- İLAN 7
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Stüdyo Daire - Öğrenci İçin İdeal' AND City = 'İstanbul' AND District = 'Şişli')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Stüdyo Daire - Öğrenci İçin İdeal', 'Üniversite yakınında stüdyo daire. Modern, ferah, eşyalı.', 450000.00, 'İstanbul', 'Şişli', 'Mecidiyeköy Mahallesi Öğrenci Sokak No:78', @KonutCategoryId, @Firma3UserId, DATEADD(day, -7, GETDATE()), 1, 167);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800', 'Stüdyo', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800', 'Kompakt mutfak', 0, GETDATE());
+END
+
+-- İLAN 8
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Deniz Kenarı Villa - Muhteşem Manzara' AND City = 'Muğla')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Deniz Kenarı Villa - Muhteşem Manzara', 'Denize sıfır villa. Özel plaj, havuz, tekne bağlama yeri.', 15000000.00, 'Muğla', 'Bodrum', 'Yalı Mahallesi Deniz Sokak No:99', @KonutCategoryId, @Firma1UserId, DATEADD(day, -8, GETDATE()), 1, 423);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800', 'Deniz kenarı villa', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800', 'Özel plaj', 0, GETDATE());
+END
+
+-- İLAN 9
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Şehir Merkezi Loft Daire' AND City = 'İstanbul' AND District = 'Beyoğlu')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Şehir Merkezi Loft Daire', 'Eski fabrika binasından dönüştürülmüş loft daire. Yüksek tavan, açık plan.', 3200000.00, 'İstanbul', 'Beyoğlu', 'Galata Mahallesi Loft Sokak No:23', @KonutCategoryId, @Firma4UserId, DATEADD(day, -9, GETDATE()), 1, 178);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=800', 'Loft açık plan', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800', 'Yüksek tavanlı salon', 0, GETDATE());
+END
+
+-- İLAN 10
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Restore Edilmiş Klasik Osmanlı Evi' AND City = 'Bursa' AND District = 'Osmangazi')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Restore Edilmiş Klasik Osmanlı Evi', 'Tarihi Osmanlı evi, restore edilmiş. Klasik mimari, modern konfor.', 4500000.00, 'Bursa', 'Osmangazi', 'Tarihi Mahalle Klasik Sokak No:11', @KonutCategoryId, @Firma5UserId, DATEADD(day, -10, GETDATE()), 1, 234);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800', 'Osmanlı evi', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=800', 'Tarihi avlu', 0, GETDATE());
+END
+
+-- İLAN 11
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Modern 4+1 Daire - Site İçinde' AND City = 'Ankara' AND District = 'Çankaya')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Modern 4+1 Daire - Site İçinde', 'Yeni yapı, modern 4+1 daire. Site içinde havuz, spor salonu.', 4200000.00, 'Ankara', 'Çankaya', 'Kızılay Mahallesi Modern Sokak No:67', @KonutCategoryId, @Firma6UserId, DATEADD(day, -11, GETDATE()), 1, 198);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800', 'Modern daire', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800', 'Geniş mutfak', 0, GETDATE());
+END
+
+-- İLAN 12
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Kırsal Çiftlik Evi - Doğa İçinde' AND City = 'İzmir')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Kırsal Çiftlik Evi - Doğa İçinde', 'Doğa içinde çiftlik evi. Geniş arazi, ahır, depo. Organik tarım için ideal.', 2800000.00, 'İzmir', 'Bergama', 'Kırsal Mahalle Çiftlik Sokak No:22', @KonutCategoryId, @Firma7UserId, DATEADD(day, -12, GETDATE()), 1, 145);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800', 'Çiftlik evi', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=800', 'Geniş arazi', 0, GETDATE());
+END
+
+-- İLAN 13
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Duplex Daire - İki Katlı' AND City = 'İstanbul' AND District = 'Ataşehir')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Duplex Daire - İki Katlı', 'Lüks duplex daire, iki katlı. Geniş teras, jakuzi. 5+2, 280 m².', 6800000.00, 'İstanbul', 'Ataşehir', 'Ataşehir Mahallesi Duplex Sokak No:45', @KonutCategoryId, @Firma8UserId, DATEADD(day, -13, GETDATE()), 1, 267);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800', 'Duplex teras', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600607687644-c7171b42498b?w=800', 'Üst kat salon', 0, GETDATE());
+END
+
+-- İLAN 14
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Yalı - Boğaz Manzaralı' AND City = 'İstanbul' AND District = 'Beşiktaş')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Yalı - Boğaz Manzaralı', 'Boğaz manzaralı tarihi yalı. Restore edilmiş, lüks konfor. Özel iskele.', 25000000.00, 'İstanbul', 'Beşiktaş', 'Bebek Mahallesi Yalı Sokak No:1', @KonutCategoryId, @Firma9UserId, DATEADD(day, -14, GETDATE()), 1, 512);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800', 'Boğaz manzaralı yalı', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800', 'Özel iskele', 0, GETDATE());
+END
+
+-- İLAN 15
+IF NOT EXISTS (SELECT * FROM Ads WHERE Title = 'Minimalist Stüdyo - Şehir Merkezi' AND City = 'Ankara' AND District = 'Çankaya')
+BEGIN
+    INSERT INTO Ads (Title, Description, Price, City, District, Address, CategoryId, UserId, CreatedDate, IsActive, ViewCount)
+    VALUES ('Minimalist Stüdyo - Şehir Merkezi', 'Şehir merkezinde minimalist stüdyo. Modern tasarım, ferah.', 650000.00, 'Ankara', 'Çankaya', 'Kızılay Mahallesi Stüdyo Sokak No:89', @KonutCategoryId, @Firma10UserId, DATEADD(day, -15, GETDATE()), 1, 123);
+    SET @AdId = SCOPE_IDENTITY();
+    INSERT INTO Photos (AdId, PhotoPath, AltText, IsPrimary, UploadDate) VALUES (@AdId, 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800', 'Minimalist stüdyo', 1, GETDATE()), (@AdId, 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800', 'Kompakt yaşam alanı', 0, GETDATE());
+END
+
+PRINT '========================================';
+PRINT 'TÜM 15 KONUT İLANI BAŞARIYLA EKLENDİ!';
+PRINT 'Her ilan için görsel fotoğraflar eklendi';
+PRINT '========================================';
+
+-- Kontrol sorgusu
+SELECT 
+    COUNT(*) AS ToplamIlan,
+    COUNT(DISTINCT p.PhotoId) AS ToplamFotoğraf
+FROM Ads a
+LEFT JOIN Photos p ON a.AdId = p.AdId
+WHERE a.CategoryId = @KonutCategoryId AND a.IsActive = 1;
+GO
+

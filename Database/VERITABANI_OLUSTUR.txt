@@ -1,0 +1,44 @@
+================================================================================
+ADIM ADIM VERİTABANI OLUŞTURMA - KOPYALA YAPIŞTIR YÖNTEMİ
+================================================================================
+
+ADIM 1: SSMS'i Açın
+- SQL Server Management Studio'yu açın
+- Server name: الحيناوية\SQL2022
+- Authentication: Windows Authentication
+- Connect butonuna tıklayın
+
+ADIM 2: New Query Açın
+- SSMS'de üst menüden "New Query" butonuna tıklayın (veya Ctrl+N)
+- Yeni bir query penceresi açılacak
+
+ADIM 3: Script'i Kopyalayın
+- Bu klasördeki "SahibindenDB.sql" dosyasını Notepad veya başka bir metin editörü ile açın
+- Tüm içeriği seçin (Ctrl+A) ve kopyalayın (Ctrl+C)
+
+ADIM 4: SSMS'e Yapıştırın
+- SSMS'deki query penceresine yapıştırın (Ctrl+V)
+
+ADIM 5: Çalıştırın
+- Execute butonuna tıklayın (veya F5 tuşuna basın)
+- "Command(s) completed successfully" mesajını bekleyin
+
+ADIM 6: Kontrol Edin
+- Object Explorer'da "Databases" klasörünü genişletin
+- "SahibindenDB" veritabanını görmelisiniz
+
+================================================================================
+ALTERNATİF: Dosyayı SSMS ile Açma
+================================================================================
+
+1. Windows Explorer'da "SahibindenDB.sql" dosyasına sağ tıklayın
+2. "Open with" > "Choose another app" seçin
+3. "SQL Server Management Studio" seçin
+4. Dosya SSMS'de açılacak, Execute (F5) yapın
+
+================================================================================
+
+
+
+
+

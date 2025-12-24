@@ -1,0 +1,403 @@
+@using SahibindenProject.Models.ViewModels
+@using System.Linq
+@model AdDetailsViewModel
+@{
+    ViewData["Title"] = Model.Ad.Title;
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a href="/Ad/Search" class="text-decoration-none">İlanlar</a></li>
+            <li class="breadcrumb-item active">@Model.Ad.Category?.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Sol Kolon: Fotoğraflar -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm overflow-hidden mb-4" style="border-radius: 12px;">
+                <div id="adCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner" style="background: #f8f9fa;">
+                        @if (Model.Photos != null && Model.Photos.Any())
+                        {
+                            @for (int i = 0; i < Model.Photos.Count; i++)
+                            {
+                                <div class="carousel-item @(i == 0 ? "active" : "")">
+                                    <img src="@Model.Photos[i].PhotoPath" class="d-block w-100" alt="İlan Fotoğrafı" style="height: 500px; object-fit: contain;">
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="carousel-item active">
+                                <img src="https://loremflickr.com/800/600/house?lock=@Model.Ad.AdId" class="d-block w-100" alt="Placeholder" style="height: 500px; object-fit: cover;">
+                            </div>
+                        }
+                    </div>
+                    @if (Model.Photos?.Count > 1)
+                    {
+                        <button class="carousel-control-prev" type="button" data-bs-target="#adCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.3); border-radius: 50%; padding: 20px;"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#adCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.3); border-radius: 50%; padding: 20px;"></span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Açıklama -->
+            <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 12px;">
+                <h4 class="fw-bold mb-3 border-bottom pb-2">İlan Açıklaması</h4>
+                <div class="ad-description text-secondary" style="white-space: pre-wrap; line-height: 1.7;">
+                    @Model.Ad.Description
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Kolon: Detaylar & İletişim -->
+        <div class="col-lg-5">
+            <div class="sticky-top" style="top: 20px;">
+                <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 12px; background: white;">
+                    <h2 class="fw-bold mb-1" style="color: #1a1a1a;">@Model.Ad.Title</h2>
+                    <p class="text-muted small mb-3">İlan No: #@Model.Ad.AdId | @Model.Ad.CreatedDate.ToString("dd MMMM yyyy")</p>
+                    
+                    <div class="price-box p-3 mb-4" style="background: #fff5eb; border-radius: 8px; border-left: 5px solid #ff6600;">
+                        <h1 class="mb-0 fw-bold" style="color: #ff6600;">@Model.Ad.Price.ToString("N0") ₺</h1>
+                    </div>
+
+                    <div class="info-list">
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-secondary">Şehir / İlçe</span>
+                            <span class="fw-medium">@Model.Ad.City / @Model.Ad.District</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-secondary">Emlak Tipi</span>
+                            <span class="fw-medium">@Model.Ad.Category?.Name</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-secondary">Görüntülenme</span>
+                            <span class="fw-medium"><i class="bi bi-eye"></i> @Model.Ad.ViewCount</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button class="btn btn-primary w-100 btn-lg mb-2 py-3 fw-bold" style="border-radius: 10px;" onclick="scrollToQuestions()">
+                            <i class="bi bi-chat-dots-fill me-2"></i> Soru Sor
+                        </button>
+                        <button class="btn btn-outline-secondary w-100 py-3" style="border-radius: 10px;" onclick="location.href='/Message?adId=@Model.Ad.AdId&sellerId=@Model.Ad.UserId'">
+                            <i class="bi bi-envelope-fill me-2"></i> Mesaj Gönder
+                        </button>
+                    </div>
+
+                    <!-- Admin/Owner Actions -->
+                    @if (Model.CanManage)
+                    {
+                        <div class="mt-4 pt-4 border-top">
+                            <div class="d-flex gap-2">
+                                <a href="/Ad/Edit/@Model.Ad.AdId" class="btn btn-warning flex-grow-1 py-2">
+                                    <i class="bi bi-pencil-square"></i> Düzenle
+                                </a>
+                                <button onclick="deleteAd(@Model.Ad.AdId)" class="btn btn-danger flex-grow-1 py-2">
+                                    <i class="bi bi-trash"></i> Sil
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Satıcı Bilgisi -->
+                <div class="card border-0 shadow-sm p-4" style="border-radius: 12px; background: #2c3e50; color: white;">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-person-badge"></i> Satıcı Bilgileri</h5>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-light rounded-circle text-dark d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">@Model.Ad.User?.FullName</h6>
+                            <small class="opacity-75">@(Model.Ad.User?.CompanyName ?? "Bireysel Kullanıcı")</small>
+                        </div>
+                    </div>
+                    <div class="seller-contact mt-3">
+                        <p class="mb-2"><i class="bi bi-telephone"></i> @Model.Ad.User?.Phone</p>
+                        <p class="mb-0 small opacity-75"><i class="bi bi-calendar-check"></i> @Model.Ad.User?.CreatedDate.ToString("yyyy")'den beri üye</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Soru&Cevap Bölümü -->
+    <div id="questionsSection" class="mt-5 pt-4">
+        <h3 class="fw-bold mb-4 border-bottom pb-2">Soru & Cevaplar (@Model.Questions?.Count)</h3>
+        
+        <!-- Soru Sorma Formu -->
+        @if (Model.CurrentUserId != null && !Model.IsOwner)
+        {
+            <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 12px; background: #fdfdfd;">
+                <h6 class="fw-bold mb-3">Satıcıya Soru Sor</h6>
+                <div class="input-group">
+                    <textarea id="questionText" class="form-control" placeholder="Sorunuzu buraya yazın..." style="border-radius: 10px 0 0 10px;"></textarea>
+                    <button class="btn btn-primary px-4" onclick="submitQuestion(@Model.Ad.AdId)" style="border-radius: 0 10px 10px 0;">Gönder</button>
+                </div>
+            </div>
+        }
+
+        <div class="questions-list">
+            @if (Model.Questions != null && Model.Questions.Any())
+            {
+                @foreach (var q in Model.Questions)
+                {
+                    <div class="question-item mb-4 p-4 border-0 shadow-sm bg-white" style="border-radius: 12px; border-left: 4px solid #dee2e6 !important;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold text-dark"><i class="bi bi-person-circle"></i> @q.User?.Username</span>
+                            <small class="text-muted">@q.AskedDate.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        <p class="mb-3 fs-5">@q.QuestionText</p>
+
+                        @if (q.IsAnswered)
+                        {
+                            <div class="answer-box mt-3 p-3 bg-light border-start border-4 border-success" style="border-radius: 0 8px 8px 0;">
+                                <div class="fw-bold text-success mb-1 small">SATICININ CEVABI</div>
+                                <p class="mb-0">@q.AnswerText</p>
+                                <small class="text-muted d-block mt-1">@q.AnsweredDate?.ToString("dd.MM.yyyy HH:mm")</small>
+                            </div>
+                        }
+                        else if (Model.IsOwner)
+                        {
+                            <div class="answer-form mt-3">
+                                <textarea class="form-control mb-2" id="answer-@q.QuestionId" placeholder="Cevabınızı yazın..."></textarea>
+                                <button class="btn btn-success btn-sm" onclick="submitAnswer(@q.QuestionId)">Cevapla</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark mt-2">Henüz cevaplanmadı</span>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-chat-left-dots" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <p class="mt-3">Bu ilan için henüz soru sorulmamış.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Helper function to get anti-forgery token
+        function getRequestVerificationToken() {
+            return document.querySelector('input[name="__RequestVerificationToken"]').value;
+        }
+
+        // Scroll to questions section
+        function scrollToQuestions() {
+            document.getElementById('questionsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Submit a new question
+        async function submitQuestion(adId) {
+            const questionText = document.getElementById('questionText').value;
+            if (!questionText.trim()) {
+                alert('Lütfen bir soru yazın.');
+                return;
+            }
+
+            const token = getRequestVerificationToken();
+            const response = await fetch('/Question/Ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `adId=${adId}&questionText=${encodeURIComponent(questionText)}&__RequestVerificationToken=${encodeURIComponent(token)}`
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert('Soru başarıyla gönderildi!');
+                document.getElementById('questionText').value = '';
+                location.reload();
+            } else {
+                alert(result.message || 'Soru gönderilirken bir hata oluştu.');
+            }
+        }
+
+        // Submit an answer to a question
+        async function submitAnswer(questionId) {
+            const answerText = document.getElementById(`answer-${questionId}`).value;
+            if (!answerText.trim()) {
+                alert('Lütfen bir cevap yazın.');
+                return;
+            }
+
+            const token = getRequestVerificationToken();
+            const response = await fetch('/Question/Answer', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `questionId=${questionId}&answerText=${encodeURIComponent(answerText)}&__RequestVerificationToken=${encodeURIComponent(token)}`
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert('Cevap başarıyla gönderildi!');
+                location.reload();
+            } else {
+                alert(result.message || 'Cevap gönderilirken bir hata oluştu.');
+            }
+        }
+
+        // Delete Ad function
+        async function deleteAd(adId) {
+            if (confirm('Bu ilanı tamamen silmek istediğinize emin misiniz? Bu işlem geri alınamaz.')) {
+                try {
+                    const token = getRequestVerificationToken();
+                    const response = await fetch('/Ad/DeleteMultiple', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token // Include token in headers for JSON requests
+                        },
+                        body: JSON.stringify({ adIds: [adId] })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('İlan başarıyla silindi.');
+                        window.location.href = '/Ad/MyAds';
+                    } else {
+                        alert('Hata: ' + result.message);
+                    }
+                } catch (error) {
+                    alert('Silme işlemi sırasında bir hata oluştu.');
+                    console.error('Delete Ad Error:', error);
+                }
+            }
+        }
+
+        // The following event listeners were misplaced or redundant,
+        // as the functionality is now handled by the submitQuestion and submitAnswer functions
+        // called directly from onclick attributes.
+        // Keeping the original structure for other scripts if they were intended to be here.
+
+        // Original message sending script (if it was part of this view)
+        // This part seems incomplete/broken in the original snippet,
+        // assuming it was meant for a message form submission.
+        // If there's a message form, it should be properly defined.
+        // For now, commenting out the incomplete part.
+        /*
+        document.getElementById('message-content').value = '';
+            } else {
+                alert(result.message || 'Bir hata oluştu.');
+            }
+        });
+        */
+
+        // Original ask-question-form listener (now handled by submitQuestion)
+        /*
+        document.getElementById('ask-question-form')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const adId = this.dataset.adId;
+            const questionText = this.querySelector('[name="questionText"]').value;
+            const token = getRequestVerificationToken();
+
+            const response = await fetch('/Question/Ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `adId=${adId}&questionText=${encodeURIComponent(questionText)}&__RequestVerificationToken=${encodeURIComponent(token)}`
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert('Soru gönderildi!');
+                location.reload();
+            } else {
+                alert(result.message || 'Bir hata oluştu.');
+            }
+        });
+
+        document.querySelectorAll('.answer-form').forEach(form => {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const questionId = this.dataset.questionId;
+                const answerText = this.querySelector('[name="answerText"]').value;
+                const token = getRequestVerificationToken();
+
+                const response = await fetch('/Question/Answer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `questionId=${questionId}&answerText=${encodeURIComponent(answerText)}&__RequestVerificationToken=${encodeURIComponent(token)}`
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Cevap gönderildi!');
+                    location.reload();
+                } else {
+                    alert(result.message || 'Bir hata oluştu.');
+                }
+            });
+        });
+    </script>
+<script>
+    // Message scripts from before...
+    // ...
+
+    // Question Edit/Delete scripts
+    function openEditQuestionModal(id, text) {
+        document.getElementById('edit-question-id').value = id;
+        document.getElementById('edit-question-text').value = text;
+        new bootstrap.Modal(document.getElementById('editQuestionModal')).show();
+    }
+
+    async function deleteQuestion(id) {
+        if (!confirm('Bu soruyu silmek istediğinize emin misiniz?')) return;
+
+        const response = await fetch('/Question/Delete?questionId=' + id, { method: 'POST' });
+        const result = await response.json();
+        if (result.success) {
+            alert('Soru silindi!');
+            location.reload();
+        } else {
+            alert(result.message || 'Hata oluştu.');
+        }
+    }
+
+    document.getElementById('edit-question-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const id = document.getElementById('edit-question-id').value;
+        const text = document.getElementById('edit-question-text').value;
+        const token = getRequestVerificationToken();
+
+        const response = await fetch('/Question/Edit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `questionId=${id}&questionText=${encodeURIComponent(text)}&__RequestVerificationToken=${encodeURIComponent(token)}`
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            alert('Soru güncellendi!');
+            location.reload();
+        } else {
+            alert(result.message || 'Hata oluştu.');
+        }
+    });
+</script>
+}
+
+
+
+
+

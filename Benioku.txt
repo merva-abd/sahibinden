@@ -1,0 +1,205 @@
+================================================================================
+                    SAHİBİNDEN PROJECT - KULLANIM KILAVUZU
+================================================================================
+
+Bu dosya, projenin nasıl çalıştırılacağını ve kullanılacağını açıklar.
+
+================================================================================
+1. GEREKSİNİMLER
+================================================================================
+
+- .NET 10.0 SDK (veya .NET 8.0 SDK)
+- Microsoft SQL Server (2019 veya üzeri)
+- SQL Server Management Studio (SSMS)
+- Visual Studio 2022 veya Visual Studio Code (opsiyonel)
+
+================================================================================
+2. VERİTABANI KURULUMU
+================================================================================
+
+ADIM 1: SQL Server Management Studio'yu açın
+
+ADIM 2: SQL Server'a bağlanın
+   - Server name: localhost (veya SQL Server instance adınız)
+   - Authentication: Windows Authentication
+
+ADIM 3: Veritabanını oluşturun
+   - Database klasöründeki "SahibindenDB.sql" dosyasını SSMS'de açın
+   - Tüm script'i seçin (Ctrl+A) ve çalıştırın (F5)
+   - "Command(s) completed successfully" mesajını görmelisiniz
+
+ADIM 4: (Opsiyonel) Örnek veri ekleyin
+   - Database klasöründeki "SeedSampleData.sql" dosyasını çalıştırın
+   - Bu, test için örnek ilanlar ekleyecektir
+
+================================================================================
+3. BAĞLANTI AYARLARI
+================================================================================
+
+appsettings.json dosyasındaki connection string'i kontrol edin:
+
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=SahibindenDB;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}
+
+NOT: SQL Server instance adınız farklıysa (örneğin SQLEXPRESS), şu şekilde değiştirin:
+"Server=localhost\\SQLEXPRESS;Database=SahibindenDB;Trusted_Connection=True;TrustServerCertificate=True;"
+
+================================================================================
+4. PROJEYİ ÇALIŞTIRMA
+================================================================================
+
+YÖNTEM 1: Command Prompt / PowerShell ile
+
+1. Proje klasörüne gidin:
+   cd "C:\Users\merva\OneDrive\Desktop\sahibinden_project"
+
+2. NuGet paketlerini yükleyin:
+   dotnet restore
+
+3. Projeyi çalıştırın:
+   dotnet run
+
+4. Tarayıcıda şu adrese gidin:
+   http://localhost:5000
+   veya
+   https://localhost:5001
+
+YÖNTEM 2: Visual Studio ile
+
+1. Visual Studio 2022'yi açın
+2. File > Open > Project/Solution
+3. SahibindenProject.csproj dosyasını seçin
+4. F5 tuşuna basın veya Debug > Start Debugging
+
+================================================================================
+5. TEST KULLANICILARI
+================================================================================
+
+ADMIN KULLANICI:
+   Kullanıcı Adı: admin
+   Şifre: admin123
+   Rol: Admin (Tüm sistem yönetimi)
+
+FİRMA KULLANICILARI (10 adet):
+   Kullanıcı Adı: firma1, firma2, firma3, ... firma10
+   Şifre: firma123
+   Rol: FirmaSahibi (İlan verebilir, sorulara cevap verebilir)
+
+NOT: Yeni kullanıcılar "Kayıt Ol" sayfasından oluşturulabilir.
+
+================================================================================
+6. KULLANIM
+================================================================================
+
+ANA SAYFA:
+- Son eklenen ilanlar listelenir
+- İlan kartlarına tıklayarak detayları görüntüleyebilirsiniz
+
+İLAN ARA:
+- Fiyat, şehir, kategori, tarih gibi filtrelerle arama yapabilirsiniz
+- Stored Procedure: sp_GetAdsBySearch kullanılır
+
+İLAN VER:
+- Giriş yaptıktan sonra yeni ilan ekleyebilirsiniz
+- Sadece Konut ve Bina kategorileri mevcuttur
+
+SORU SOR:
+- İlan detay sayfasında satıcıya soru sorabilirsiniz
+- Satıcılar sorulara cevap verebilir
+
+MESAJ GÖNDER:
+- İlan detay sayfasından satıcıya mesaj gönderebilirsiniz
+- Mesajlarınız "Mesajlarım" sayfasından görüntülenebilir
+
+ADMIN PANELİ:
+- Admin kullanıcısı ile giriş yaptıktan sonra erişilebilir
+- Sistem istatistikleri görüntülenir
+- Stored Procedure: sp_GetStatistics kullanılır
+
+================================================================================
+7. VERİTABANI NESNELERİ
+================================================================================
+
+STORED PROCEDURES (5 adet):
+1. sp_GetAdsBySearch - İlan arama
+2. sp_GetUserAds - Kullanıcının ilanlarını getir
+3. sp_GetAdDetails - İlan detayları ve view count artırma
+4. sp_GetUserMessages - Kullanıcı mesajlarını getir
+5. sp_GetStatistics - Admin paneli istatistikleri
+
+TRIGGERS (4 adet):
+1. trg_UpdateAdDate - İlan güncellendiğinde tarihi güncelle
+2. trg_SetPrimaryPhoto - İlk fotoğrafı otomatik primary yap
+3. trg_LogMessageActivity - Mesaj aktivitelerini logla
+4. trg_PreventDeleteUserWithAds - Aktif ilanı olan kullanıcıyı silmeyi engelle
+
+VIEWS (1 adet):
+1. vw_ActiveAdsWithDetails - Aktif ilanların detaylı görünümü
+
+FUNCTIONS (3 adet):
+1. fn_GetUserTotalAdValue - Kullanıcının toplam ilan değeri
+2. fn_GetAdCountByCity - Şehre göre ilan sayısı
+3. fn_GetAverageQuestionResponseTime - Ortalama cevap süresi
+
+================================================================================
+8. SORUN GİDERME
+================================================================================
+
+HATA: "Cannot open database"
+ÇÖZÜM: SQL Server'ın çalıştığından ve veritabanının oluşturulduğundan emin olun.
+
+HATA: "Login failed for user"
+ÇÖZÜM: Connection string'deki authentication ayarlarını kontrol edin.
+
+HATA: "A network-related error"
+ÇÖZÜM: SQL Server instance adınızı kontrol edin (localhost yerine localhost\\SQLEXPRESS)
+
+HATA: ".NET framework bulunamadı"
+ÇÖZÜM: .NET 10.0 veya 8.0 SDK'nın yüklü olduğundan emin olun.
+
+================================================================================
+9. PROJE YAPISI
+================================================================================
+
+Controllers/          - MVC Controller'lar
+Models/              - Veritabanı modelleri (Entity)
+Views/               - Razor View'lar (HTML sayfaları)
+Data/                - DbContext (Entity Framework)
+Database/            - SQL Server script'leri
+Program.cs           - Uygulama giriş noktası
+appsettings.json     - Yapılandırma ayarları
+
+================================================================================
+10. ER DİYAGRAMI
+================================================================================
+
+Detaylı ER diyagramı için "ER_Diagram.md" dosyasına bakın.
+
+Tablolar:
+- Users (Kullanıcılar)
+- Categories (Kategoriler)
+- Ads (İlanlar)
+- Photos (Fotoğraflar)
+- Messages (Mesajlar)
+- Questions (Sorular)
+
+================================================================================
+11. İLETİŞİM VE DESTEK
+================================================================================
+
+Proje hakkında sorularınız için:
+- README.md dosyasına bakın
+- ER_Diagram.md dosyasına bakın
+- PROJECT_SUMMARY.md dosyasına bakın
+
+================================================================================
+                    İYİ ÇALIŞMALAR!
+================================================================================
+
+
+
+
+

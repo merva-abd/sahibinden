@@ -1,0 +1,90 @@
+@model IEnumerable<SahibindenProject.Controllers.AdSearchViewModel>
+@{
+    ViewData["Title"] = "İlan Ara";
+}
+
+<h2>İlan Ara</h2>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>Filtreler</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" action="/Ad/Search">
+                    <div class="mb-3">
+                        <label class="form-label">Kategori</label>
+                        @Html.DropDownList("categoryId", (SelectList)ViewBag.Categories, "Tümü", new { @class = "form-select" })
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şehir</label>
+                        <select name="city" class="form-select">
+                            <option value="">Tümü</option>
+                            @foreach (var city in (List<string>)ViewBag.Cities)
+                            {
+                                <option value="@city">@city</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Min Fiyat</label>
+                        <input type="number" name="minPrice" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Max Fiyat</label>
+                        <input type="number" name="maxPrice" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Başlangıç Tarihi</label>
+                        <input type="date" name="startDate" class="form-control" lang="tr" dir="ltr" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bitiş Tarihi</label>
+                        <input type="date" name="endDate" class="form-control" lang="tr" dir="ltr" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Ara</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-9">
+        <h3>Sonuçlar</h3>
+        <div class="row">
+            @if (Model != null)
+            {
+                @foreach (var ad in Model)
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="card ad-card">
+                            @if (!string.IsNullOrEmpty(ad.PrimaryPhoto))
+                            {
+                                <img src="@ad.PrimaryPhoto" class="card-img-top ad-image" alt="@ad.Title" />
+                            }
+                            else
+                            {
+                                var placeholderIndex = (ad.AdId % 3) + 1;
+                                <img src="/images/placeholder-@(placeholderIndex).png" class="card-img-top ad-image" alt="İlan Fotoğrafı" />
+                            }
+                            <div class="card-body">
+                                <h5 class="card-title">@ad.Title</h5>
+                                <p class="price">@ad.Price.ToString("N0") ₺</p>
+                                <p class="card-text">
+                                    <i class="bi bi-geo-alt"></i> @ad.City
+                                </p>
+                                <a href="/Ad/Details/@ad.AdId" class="btn btn-primary">Detayları Gör</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <p class="text-muted">İlan bulunamadı.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "View Kullanımı";
+}
+
+<h2>View Kullanımı - vw_ActiveAdsWithDetails</h2>
+<p class="text-muted">Bu sayfa View (vw_ActiveAdsWithDetails) kullanılarak oluşturulmuştur.</p>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>İlan ID</th>
+                <th>Başlık</th>
+                <th>Fiyat</th>
+                <th>Şehir</th>
+                <th>İlçe</th>
+                <th>Kategori</th>
+                <th>Satıcı</th>
+                <th>Firma</th>
+                <th>Görüntülenme</th>
+                <th>Fotoğraf Sayısı</th>
+                <th>Soru Sayısı</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                @foreach (var ad in Model)
+                {
+                    <tr>
+                        <td>@ad.GetType().GetProperty("AdId")?.GetValue(ad)</td>
+                        <td>@ad.GetType().GetProperty("Title")?.GetValue(ad)</td>
+                        <td>@Convert.ToDecimal(ad.GetType().GetProperty("Price")?.GetValue(ad)).ToString("N0") ₺</td>
+                        <td>@ad.GetType().GetProperty("City")?.GetValue(ad)</td>
+                        <td>@(ad.GetType().GetProperty("District")?.GetValue(ad) ?? "-")</td>
+                        <td>@ad.GetType().GetProperty("CategoryName")?.GetValue(ad)</td>
+                        <td>@ad.GetType().GetProperty("SellerUsername")?.GetValue(ad)</td>
+                        <td>@(ad.GetType().GetProperty("CompanyName")?.GetValue(ad) ?? "-")</td>
+                        <td>@ad.GetType().GetProperty("ViewCount")?.GetValue(ad)</td>
+                        <td>@ad.GetType().GetProperty("PhotoCount")?.GetValue(ad)</td>
+                        <td>@ad.GetType().GetProperty("QuestionCount")?.GetValue(ad)</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+
+
+
+

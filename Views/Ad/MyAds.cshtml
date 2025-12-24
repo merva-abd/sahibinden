@@ -1,0 +1,217 @@
+@model IEnumerable<SahibindenProject.Controllers.UserAdViewModel>
+@using System
+@{
+    ViewData["Title"] = "İlanlarım";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<h2>İlanlarım</h2>
+
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <a href="/Ad/Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Yeni İlan Ver
+    </a>
+    <div id="bulkActions" style="display: none;">
+        <button type="button" class="btn btn-success btn-sm" onclick="activateSelected()">
+            <i class="bi bi-check-circle"></i> Seçilenleri Aktif Yap
+        </button>
+        <button type="button" class="btn btn-warning btn-sm" onclick="deactivateSelected()">
+            <i class="bi bi-x-circle"></i> Seçilenleri Pasif Yap
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelected()">
+            <i class="bi bi-trash"></i> Seçilenleri Sil
+        </button>
+    </div>
+</div>
+
+<form id="adsForm" method="post">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th width="50">
+                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" />
+                    </th>
+                    <th>Başlık</th>
+                    <th>Kategori</th>
+                    <th>Fiyat</th>
+                    <th>Şehir</th>
+                    <th>Tarih</th>
+                    <th>Görüntülenme</th>
+                    <th>Fotoğraf</th>
+                    <th>Soru</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var ad in Model)
+                    {
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="selectedAds" value="@ad.AdId" class="ad-checkbox" onchange="updateBulkActions()" />
+                            </td>
+                            <td>@ad.Title</td>
+                            <td>@ad.CategoryName</td>
+                            <td>@ad.Price.ToString("N0") ₺</td>
+                            <td>@ad.City</td>
+                            <td>@ad.CreatedDate.ToString("dd.MM.yyyy")</td>
+                            <td>@ad.ViewCount</td>
+                            <td>@ad.PhotoCount</td>
+                            <td>@ad.QuestionCount</td>
+                            <td>
+                                @if (ad.IsActive)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pasif</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="/Ad/Details/@ad.AdId" class="btn btn-sm btn-info">
+                                    <i class="bi bi-eye"></i> Görüntüle
+                                </a>
+                                <a href="/Ad/Edit/@ad.AdId" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i> Düzenle
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="11" class="text-center">Henüz ilanınız bulunmamaktadır.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </table>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.ad-checkbox');
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+            updateBulkActions();
+        }
+
+        function updateBulkActions() {
+            const checked = document.querySelectorAll('.ad-checkbox:checked').length;
+            const bulkActions = document.getElementById('bulkActions');
+            if (checked > 0) {
+                bulkActions.style.display = 'block';
+            } else {
+                bulkActions.style.display = 'none';
+            }
+            // Select all checkbox'ı güncelle
+            const selectAll = document.getElementById('selectAll');
+            const allCheckboxes = document.querySelectorAll('.ad-checkbox');
+            selectAll.checked = allCheckboxes.length > 0 && checked === allCheckboxes.length;
+        }
+
+        function getSelectedAdIds() {
+            const selected = [];
+            document.querySelectorAll('.ad-checkbox:checked').forEach(cb => {
+                selected.push(cb.value);
+            });
+            return selected;
+        }
+
+        async function activateSelected() {
+            const selected = getSelectedAdIds();
+            if (selected.length === 0) {
+                alert('Lütfen en az bir ilan seçin!');
+                return;
+            }
+            if (confirm(`${selected.length} ilanı aktif yapmak istediğinize emin misiniz?`)) {
+                await updateAdStatus(selected, true);
+            }
+        }
+
+        async function deactivateSelected() {
+            const selected = getSelectedAdIds();
+            if (selected.length === 0) {
+                alert('Lütfen en az bir ilan seçin!');
+                return;
+            }
+            if (confirm(`${selected.length} ilanı pasif yapmak istediğinize emin misiniz?`)) {
+                await updateAdStatus(selected, false);
+            }
+        }
+
+        async function deleteSelected() {
+            const selected = getSelectedAdIds();
+            if (selected.length === 0) {
+                alert('Lütfen en az bir ilan seçin!');
+                return;
+            }
+            if (confirm(`${selected.length} ilanı silmek istediğinize emin misiniz? Bu işlem geri alınamaz!`)) {
+                await deleteAds(selected);
+            }
+        }
+
+        async function updateAdStatus(adIds, isActive) {
+            try {
+                const response = await fetch('/Ad/UpdateStatus', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ adIds: adIds, isActive: isActive })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert(result.message || 'İşlem başarılı!');
+                    location.reload();
+                } else {
+                    alert(result.message || 'Bir hata oluştu!');
+                }
+            } catch (error) {
+                alert('Bir hata oluştu: ' + error.message);
+            }
+        }
+
+        async function deleteAds(adIds) {
+            try {
+                const response = await fetch('/Ad/DeleteMultiple', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ adIds: adIds })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert(result.message || 'İlanlar silindi!');
+                    location.reload();
+                } else {
+                    alert(result.message || 'Bir hata oluştu!');
+                }
+            } catch (error) {
+                alert('Bir hata oluştu: ' + error.message);
+            }
+        }
+    </script>
+}
+
+
+
+
+
