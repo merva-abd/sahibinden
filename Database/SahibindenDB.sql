@@ -132,9 +132,7 @@ BEGIN
 END
 GO
 
--- =============================================
 -- VIEWS
--- =============================================
 
 -- View: vw_ActiveAdsWithDetails
 IF EXISTS (SELECT * FROM sys.views WHERE object_id = OBJECT_ID(N'[dbo].[vw_ActiveAdsWithDetails]'))
@@ -182,9 +180,7 @@ LEFT JOIN Ads a ON c.CategoryId = a.CategoryId AND a.IsActive = 1
 GROUP BY c.Name;
 GO
 
--- =============================================
 -- STORED PROCEDURES
--- =============================================
 
 -- SP1: GetAdsBySearch
 IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[sp_GetAdsBySearch]') AND type in (N'P'))

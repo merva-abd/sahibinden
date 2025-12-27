@@ -141,7 +141,7 @@ namespace SahibindenProject.Controllers
                                 FullName = reader.IsDBNull(13) ? null : reader.GetString(13),
                                 Phone = reader.IsDBNull(14) ? null : reader.GetString(14),
                                 CompanyName = reader.IsDBNull(15) ? null : reader.GetString(15),
-                                Email = reader.IsDBNull(16) ? null : reader.GetString(16)
+                                Email = reader.IsDBNull(16) ? "" : reader.GetString(16)
                             }
                         };
                     }

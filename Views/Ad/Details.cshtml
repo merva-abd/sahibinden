@@ -6,6 +6,7 @@
 }
 
 <div class="container py-4">
+    @Html.AntiForgeryToken()
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Ana Sayfa</a></li>
@@ -140,9 +141,49 @@
                 <h6 class="fw-bold mb-3">Satıcıya Soru Sor</h6>
                 <div class="input-group">
                     <textarea id="questionText" class="form-control" placeholder="Sorunuzu buraya yazın..." style="border-radius: 10px 0 0 10px;"></textarea>
-                    <button class="btn btn-primary px-4" onclick="submitQuestion(@Model.Ad.AdId)" style="border-radius: 0 10px 10px 0;">Gönder</button>
+                    <button id="submitQuestionBtn" class="btn btn-primary px-4" data-ad-id="@Model.Ad.AdId" style="border-radius: 0 10px 10px 0;">Gönder</button>
                 </div>
             </div>
+            
+            <script>
+                // Inline script to ensure it runs immediately after button is rendered
+                (function() {
+                    const btn = document.getElementById('submitQuestionBtn');
+                    const textarea = document.getElementById('questionText');
+                    
+                    btn.onclick = async function() {
+                        const questionText = textarea.value;
+                        if (!questionText.trim()) {
+                            alert('Lütfen bir soru yazın.');
+                            return;
+                        }
+                        
+                        const adId = this.getAttribute('data-ad-id');
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                        
+                        try {
+                            const response = await fetch('/Question/Ask', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/x-www-form-urlencoded',
+                                },
+                                body: 'adId=' + adId + '&questionText=' + encodeURIComponent(questionText) + '&__RequestVerificationToken=' + encodeURIComponent(token)
+                            });
+                            
+                            const result = await response.json();
+                            if (result.success) {
+                                alert('Soru başarıyla gönderildi!');
+                                textarea.value = '';
+                                location.reload();
+                            } else {
+                                alert(result.message || 'Soru gönderilirken bir hata oluştu.');
+                            }
+                        } catch (error) {
+                            alert('Bir hata oluştu: ' + error.message);
+                        }
+                    };
+                })();
+            </script>
         }
 
         <div class="questions-list">
@@ -191,19 +232,20 @@
 </div>
 
 @section Scripts {
+<text>
     <script>
         // Helper function to get anti-forgery token
-        function getRequestVerificationToken() {
+        window.getRequestVerificationToken = function() {
             return document.querySelector('input[name="__RequestVerificationToken"]').value;
         }
 
         // Scroll to questions section
-        function scrollToQuestions() {
+        window.scrollToQuestions = function() {
             document.getElementById('questionsSection').scrollIntoView({ behavior: 'smooth' });
         }
 
         // Submit a new question
-        async function submitQuestion(adId) {
+        window.submitQuestion = async function(adId) {
             const questionText = document.getElementById('questionText').value;
             if (!questionText.trim()) {
                 alert('Lütfen bir soru yazın.');
@@ -230,7 +272,7 @@
         }
 
         // Submit an answer to a question
-        async function submitAnswer(questionId) {
+        window.submitAnswer = async function(questionId) {
             const answerText = document.getElementById(`answer-${questionId}`).value;
             if (!answerText.trim()) {
                 alert('Lütfen bir cevap yazın.');
@@ -256,7 +298,7 @@
         }
 
         // Delete Ad function
-        async function deleteAd(adId) {
+        window.deleteAd = async function(adId) {
             if (confirm('Bu ilanı tamamen silmek istediğinize emin misiniz? Bu işlem geri alınamaz.')) {
                 try {
                     const token = getRequestVerificationToken();
@@ -280,6 +322,22 @@
                     console.error('Delete Ad Error:', error);
                 }
             }
+        }
+
+        // Add event listener for submit question button
+        console.log('Script loaded, looking for submitQuestionBtn...');
+        const submitBtn = document.getElementById('submitQuestionBtn');
+        console.log('submitBtn found:', submitBtn);
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function() {
+                console.log('Button clicked!');
+                const adId = this.getAttribute('data-ad-id');
+                console.log('Ad ID:', adId);
+                submitQuestion(adId);
+            });
+            console.log('Event listener added successfully');
+        } else {
+            console.log('submitQuestionBtn not found!');
         }
 
         // The following event listeners were misplaced or redundant,
@@ -350,6 +408,8 @@
             });
         });
     </script>
+</text>
+<text>
 <script>
     // Message scripts from before...
     // ...
@@ -374,7 +434,7 @@
         }
     }
 
-    document.getElementById('edit-question-form').addEventListener('submit', async function(e) {
+    document.getElementById('edit-question-form')?.addEventListener('submit', async function(e) {
         e.preventDefault();
         const id = document.getElementById('edit-question-id').value;
         const text = document.getElementById('edit-question-text').value;
@@ -395,9 +455,5 @@
         }
     });
 </script>
+</text>
 }
-
-
-
-
-
